@@ -1,0 +1,188 @@
+[gd_scene load_steps=6 format=3 uid="uid://cxmain00001"]
+
+[ext_resource type="Script" path="res://scripts/Main.gd"       id="1_main00"]
+[ext_resource type="Script" path="res://scripts/FishingRod.gd"  id="2_rod001"]
+[ext_resource type="Script" path="res://scripts/UI.gd"          id="3_ui0001"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gameover"]
+bg_color = Color(0.04, 0.06, 0.16, 0.84)
+corner_radius_top_left = 26
+corner_radius_top_right = 26
+corner_radius_bottom_right = 26
+corner_radius_bottom_left = 26
+content_margin_left = 18.0
+content_margin_top = 18.0
+content_margin_right = 18.0
+content_margin_bottom = 18.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_topbar"]
+bg_color = Color(0.0, 0.0, 0.0, 0.38)
+corner_radius_top_left = 0
+corner_radius_top_right = 0
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+
+; ─── Scene root ───────────────────────────────────────────────────────────────
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1_main00")
+
+; ─── Fishing rod (upper-right area) ──────────────────────────────────────────
+
+[node name="FishingRod" type="Node2D" parent="."]
+position = Vector2(315, 162)
+script = ExtResource("2_rod001")
+
+[node name="Line" type="Line2D" parent="FishingRod"]
+width = 1.5
+default_color = Color(0.88, 0.88, 0.74, 0.92)
+joint_mode = 1
+begin_cap_mode = 1
+end_cap_mode = 1
+
+; ─── Fish container ───────────────────────────────────────────────────────────
+
+[node name="FishContainer" type="Node2D" parent="."]
+
+; ─── Timers ───────────────────────────────────────────────────────────────────
+
+[node name="BiteTimer" type="Timer" parent="."]
+one_shot = true
+
+[node name="SpawnTimer" type="Timer" parent="."]
+wait_time = 3.5
+
+[node name="MissTimer" type="Timer" parent="."]
+one_shot = true
+
+; ─── HUD (CanvasLayer) ────────────────────────────────────────────────────────
+
+[node name="UI" type="CanvasLayer" parent="."]
+layer = 2
+script = ExtResource("3_ui0001")
+
+; Top bar — score on left, timer on right
+[node name="TopBar" type="HBoxContainer" parent="UI"]
+anchor_right = 1.0
+offset_bottom = 70.0
+theme_override_constants/separation = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_topbar")
+
+[node name="ScoreLabel" type="Label" parent="UI/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Score: 0"
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1.0, 1.0, 1.0, 1.0)
+
+[node name="TimerLabel" type="Label" parent="UI/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Time: 60"
+horizontal_alignment = 2
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1.0, 1.0, 1.0, 1.0)
+
+; Cast / Catch button — large, bottom-center
+[node name="CastButton" type="Button" parent="UI"]
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -118.0
+offset_top = -108.0
+offset_right = 118.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 0
+text = "CAST"
+theme_override_font_sizes/font_size = 30
+
+; Status text above cast button
+[node name="StatusLabel" type="Label" parent="UI"]
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -165.0
+offset_bottom = -115.0
+grow_vertical = 0
+horizontal_alignment = 1
+text = "Cast your line!"
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1.0, 1.0, 0.82, 1.0)
+
+; Bite alert — pulsing, centered on screen
+[node name="BiteAlert" type="Label" parent="UI"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -138.0
+offset_top = -58.0
+offset_right = 138.0
+offset_bottom = 58.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "!! BITE !!"
+visible = false
+theme_override_font_sizes/font_size = 52
+theme_override_colors/font_color = Color(1.0, 0.94, 0.10, 1.0)
+
+; Game Over panel — centered
+[node name="GameOverPanel" type="Panel" parent="UI"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -178.0
+offset_top = -245.0
+offset_right = 178.0
+offset_bottom = 245.0
+grow_horizontal = 2
+grow_vertical = 2
+visible = false
+theme_override_styles/panel = SubResource("StyleBoxFlat_gameover")
+
+[node name="VBox" type="VBoxContainer" parent="UI/GameOverPanel"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = -16.0
+theme_override_constants/separation = 22
+
+[node name="GameOverTitle" type="Label" parent="UI/GameOverPanel/VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 1
+text = "GAME OVER"
+theme_override_font_sizes/font_size = 40
+theme_override_colors/font_color = Color(1.0, 0.84, 0.18, 1.0)
+
+[node name="FinalScoreLabel" type="Label" parent="UI/GameOverPanel/VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+text = "Score: 0\n\nBest: 0"
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.92, 0.92, 0.92, 1.0)
+
+[node name="PlayAgainButton" type="Button" parent="UI/GameOverPanel/VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 72)
+text = "Play Again"
+theme_override_font_sizes/font_size = 26
